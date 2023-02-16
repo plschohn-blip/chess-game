@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -39,14 +41,154 @@ public class Board {
         return piece;
     }
 
-    protected void movePiece(Position from, Position to) {
+    public List<Position> getLegalMoves(Position pos) {
+        var piece = getPiece(pos);
+        switch(piece.type){
+            case Pawn:
+                break;
+            case Rook:
+                return getLegalMoves4Rook(pos, piece.color);
+            case Bishop:
+                return getLegalMoves4Bishop(pos,  piece.color);
+            case Knight:
+                break;
+            case Queen:
+                return getLegalMoves4Queen(pos, piece.color);
+            case King:
+                break;
+            default:
+                throw new RuntimeException("unknown piece type: "+piece.type);
+        }
+        throw new RuntimeException("Not Implemented Yet");
+    }
+
+    private List<Position> getLegalMoves4Queen(Position pos, Color color) {
+        var legalMoves = new ArrayList<Position>();
+        final var startX = pos.x;
+        final var startY = pos.y;
+
+        for(int x = startX+1, y=startY+1; x<dimension() && y<dimension(); x++, y++) {
+            Position nextPosition = new Position(x, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(int x = startX-1, y=startY-1; x>=0 && y>-1; x--,y--) {
+            Position nextPosition = new Position(x, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(int x = startX-1, y = startY+1; x>=0  && y<dimension(); x=x-1, y++) {
+            Position nextPosition = new Position(x, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(int x = startX+1, y = startY-1; x<dimension() && y>=0; x++, y--) {
+            Position nextPosition = new Position(x, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(var x = startX+1; x<dimension(); x++) {
+            Position nextPosition = new Position(x, startY);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(var x = startX-1; x>=0; x--) {
+            Position nextPosition = new Position(x, startY);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(var y = startY+1; y<dimension(); y++) {
+            Position nextPosition = new Position(startX, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(var y = startY-1; y>=0; y--) {
+            Position nextPosition = new Position(startX, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+
+        return legalMoves;
+    }
+
+    private List<Position> getLegalMoves4Bishop(Position pos, Color color) {
+        var legalMoves = new ArrayList<Position>();
+        final var startX = pos.x;
+        final var startY = pos.y;
+
+        for(int x = startX+1, y=startY+1; x<dimension() && y<dimension(); x++, y++) {
+            Position nextPosition = new Position(x, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(int x = startX-1, y=startY-1; x>=0 && y>-1; x--,y--) {
+            Position nextPosition = new Position(x, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(int x = startX-1, y = startY+1; x>=0  && y<dimension(); x=x-1, y++) {
+            Position nextPosition = new Position(x, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(int x = startX+1, y = startY-1; x<dimension() && y>=0; x++, y--) {
+            Position nextPosition = new Position(x, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+
+        return legalMoves;
+    }
+
+    private List<Position> getLegalMoves4Rook(Position pos, Color color) {
+        var legalMoves = new ArrayList<Position>();
+        final var startX = pos.x;
+        final var startY = pos.y;
+
+        for(var x = startX+1; x<dimension(); x++) {
+            Position nextPosition = new Position(x, startY);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(var x = startX-1; x>=0; x--) {
+            Position nextPosition = new Position(x, startY);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(var y = startY+1; y<dimension(); y++) {
+            Position nextPosition = new Position(startX, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        for(var y = startY-1; y>=0; y--) {
+            Position nextPosition = new Position(startX, y);
+            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        }
+        return legalMoves;
+    }
+
+    private boolean shouldStopWalk(ArrayList<Position> legalMoves, Position nextPosition, Color color) {
+        var nextPiece = getPiece(nextPosition);
+        if (nextPiece == null) {
+            legalMoves.add(nextPosition);
+        } else {
+            if (nextPiece.color != color) {
+                legalMoves.add(nextPosition);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     *
+     * @param from
+     * @param to
+     * @return the piece taken if any was taken, otherwise null
+     */
+    protected Piece movePiece(Position from, Position to) {
+        var legalMoves = getLegalMoves(from);
+        if (!legalMoves.contains(to)) {
+            throw new IllegalMoveException();
+        }
         var transitPiece = removePiece(from);
         try {
             addPiece(transitPiece, to);
         } catch(PositionOccupiedException ex) {
+            if (transitPiece.color != getPiece(to).color) {
+                Piece p = removePiece(to);
+                addPiece(transitPiece, to);
+                return p;
+            }
             addPiece(transitPiece, from);
             throw new IllegalMoveException();
         }
+        return null;
     }
 
     public String toString(IPieceFormatter pf) {

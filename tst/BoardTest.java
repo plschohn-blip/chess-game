@@ -1,13 +1,10 @@
-import lombok.extern.log4j.Log4j2;
-import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.Assertions;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Assertions;
 
 
 class BoardTest {
 
-    private static void log(String s) {
+    private static void log(Object s) {
         System.out.println(s);
     }
 
@@ -18,6 +15,8 @@ class BoardTest {
         Assertions.assertEquals(Color.Blue, p11.color);
         Assertions.assertEquals(PieceType.Rook, p11.type);
     }
+
+
 
     @org.junit.jupiter.api.Test
     void moveNullOntoRookFails() {
@@ -42,12 +41,41 @@ class BoardTest {
         log("hi");
     }
 
-    // TODO: Don't forget to write a test for attacking!
+    @org.junit.jupiter.api.Test
+    void testPositionsAreEqual() {
+        Assertions.assertTrue(new Position(0,6).equals(new Position(0, 6)));
+    }
+
+    @org.junit.jupiter.api.Test
+    void legalRookAttackWorks() {
+        var board = new TestBoard();
+        board.removePiece(new Position(0,1));
+        log(board);
+        board.movePiece(new Position(0,0), new Position(0, 6));
+        log(board);
+    }
+
+    @org.junit.jupiter.api.Test
+    void illegalRookAttackFails() {
+        var board = new StandardBoard();
+        log(board);
+        Assertions.assertThrows(IllegalMoveException.class,
+                () -> board.movePiece(new Position(0,0), new Position(0, 6)));
+        log(board);
+    }
+
     @org.junit.jupiter.api.Test
     void moveRookPastPawnsFail() {
         log("Don't forget to write a test for attacking!");
         var board = new StandardBoard();
         Assertions.assertThrows(IllegalMoveException.class,
                 () -> board.movePiece(new Position(0,0), new Position(2,2)));
+    }
+
+    @org.junit.jupiter.api.Test
+    void illegalQueenAttackFails() {
+        var board = new StandardBoard();
+        Assertions.assertThrows(PositionOccupiedException.class,
+            () -> board.movePiece(new Position(4,0), new Position(4,3)));
     }
 }

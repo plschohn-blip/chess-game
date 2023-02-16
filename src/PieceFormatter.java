@@ -8,7 +8,6 @@ public class PieceFormatter implements IPieceFormatter {
             Color c = p.color;
             return getPlayerColorString(c) + getPieceCharacter(t,c) + "\u001b[0m";
         }
-
     }
 
     private String getPlayerColorString(Color c) {
