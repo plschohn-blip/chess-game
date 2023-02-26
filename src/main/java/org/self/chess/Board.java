@@ -1,3 +1,5 @@
+package org.self.chess;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -43,6 +45,7 @@ public class Board {
 
     public List<Position> getLegalMoves(Position pos) {
         var piece = getPiece(pos);
+        //if the piece is null, dont check type.
         switch(piece.type){
             case Pawn:
                 break;
@@ -187,6 +190,9 @@ public class Board {
             }
             addPiece(transitPiece, from);
             throw new IllegalMoveException();
+        }
+        catch (NullPointerException e) {
+            System.out.println("No piece occupies position"+from);
         }
         return null;
     }

@@ -1,3 +1,5 @@
+package org.self.chess;
+
 public class PieceFormatter implements IPieceFormatter {
     @Override
     public String toString(Piece p) {

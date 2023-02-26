@@ -1,5 +1,5 @@
-rnbqkbnr
-pppppppp
+r n b q k b n r
+p p p p p p p p
 ........
 ........
 ........
@@ -19,14 +19,14 @@ r n b k q b n r
 A0->{A1, A2}
 
 
-RNBQKBNR
-PPPPPPPP
+R N B Q K B N R
+P P P P P P P P
+. . . . . . . .
+. . . . . . . .
+. . . . . . . .
 ........
-........
-........
-........
-.ppppppp
-rnbkqbnr
+. p p p p p p p
+r n b k q b n r
 A1->{A2, A3, A4, A5, A6, A7}
 
 line 49: contains is checking object in list, not object with same value

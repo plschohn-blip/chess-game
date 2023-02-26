@@ -1,3 +1,5 @@
+package org.self.chess;
+
 public class Piece {
     public final PieceType type;
     public final Color color;
