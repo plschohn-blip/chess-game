@@ -1,5 +1,7 @@
 package org.self.chess;
 
+import lombok.ToString;
+
 public class PieceFormatter implements IPieceFormatter {
     @Override
     public String toString(Piece p) {

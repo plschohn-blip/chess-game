@@ -1,27 +1,31 @@
 package org.self.chess;
 
+import lombok.EqualsAndHashCode;
+
 import java.util.Objects;
 
+@EqualsAndHashCode
 public class Position {
     public final int x;
     public final int y;
 
 
-    public Position(int x,int y) {
+    private Position(int x,int y) {
         this.x = x;
         this.y = y;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Position position = (Position) o;
-        return x == position.x && y == position.y;
+    public static Position fromZeroIndexed(int x,int y) {
+        return new Position(x, y);
+    }
+
+    public static Position fromBoardCoordinate(char x,int y) {
+        return new Position(x-'A', y-1);
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hash(x, y);
+    public String toString() {
+        return ""+(char)('A'+x)+(char)('1'+y);
     }
+
 }
