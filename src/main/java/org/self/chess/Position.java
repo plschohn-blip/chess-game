@@ -23,6 +23,10 @@ public class Position {
         return new Position(x-'A', y-1);
     }
 
+    public static Position fromBoardCoordinate(String s) {
+        return fromBoardCoordinate(s.charAt(0), Integer.parseInt(""+s.charAt(1)));
+    }
+
     @Override
     public String toString() {
         return ""+(char)('A'+x)+(char)('1'+y);

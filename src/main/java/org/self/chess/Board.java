@@ -1,10 +1,13 @@
 package org.self.chess;
 
+import lombok.extern.log4j.Log4j2;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+@Log4j2
 public class Board {
     public static final String COLUMN_SPACING = "  ";
     public static final int STARTING_LETTER = 'A';
@@ -70,37 +73,20 @@ public class Board {
         final var startX = pos.x;
         final var startY = pos.y;
 
-        for(int x = startX+1, y=startY+1; x<x+2 && y<y+2; x++, y++) {
-            Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(int x = startX-1, y=startY-1; x>x-2 && y>y-2; x--,y--) {
-            Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(int x = startX-1, y = startY+1; x>x-2  && y<y+2; x=x-1, y++) {
-            Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(int x = startX+1, y = startY-1; x<dimension() && y>=0; x++, y--) {
-            Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(var x = startX+1; x<dimension(); x++) {
-            Position nextPosition = Position.fromZeroIndexed(x, startY);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(var x = startX-1; x>=0; x--) {
-            Position nextPosition = Position.fromZeroIndexed(x, startY);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(var y = startY+1; y<dimension(); y++) {
-            Position nextPosition = Position.fromZeroIndexed(startX, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(var y = startY-1; y>=0; y--) {
-            Position nextPosition = Position.fromZeroIndexed(startX, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+        // (x+1, x, x-1)
+        // (y+1, y, y-1)
+        // except for (x,y) and when position is off board or on another piece
+
+        for (int y = Math.max(0,startY-1); y<=Math.min(startY+1, this.dimension()-1); ++y) {
+            for (int x = Math.max(0,startX-1); x<=Math.min(startX+1, this.dimension()-1); ++x) {
+                if (x==startX && y==startY) {
+                    continue;
+                } else {
+                    log.info("(" + x + "," + y+")");
+                    Position nextPosition = Position.fromZeroIndexed(x, y);
+                    addLegalMoveIfPossible(legalMoves, nextPosition, color);
+                }
+            }
         }
 
         return legalMoves;
@@ -111,40 +97,68 @@ public class Board {
         final var startX = pos.x;
         final var startY = pos.y;
 
-        for(int x = startX+1, y=startY+1; x<dimension() && y<dimension(); x++, y++) {
-            Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(int x = startX-1, y=startY-1; x>=0 && y>-1; x--,y--) {
-            Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(int x = startX-1, y = startY+1; x>=0  && y<dimension(); x=x-1, y++) {
-            Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(int x = startX+1, y = startY-1; x<dimension() && y>=0; x++, y--) {
-            Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(var x = startX+1; x<dimension(); x++) {
-            Position nextPosition = Position.fromZeroIndexed(x, startY);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(var x = startX-1; x>=0; x--) {
-            Position nextPosition = Position.fromZeroIndexed(x, startY);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(var y = startY+1; y<dimension(); y++) {
-            Position nextPosition = Position.fromZeroIndexed(startX, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
-        for(var y = startY-1; y>=0; y--) {
-            Position nextPosition = Position.fromZeroIndexed(startX, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
-        }
 
+        for (int dy = -1; dy<=1; ++dy) {
+            for (int dx =-1; dx<=1; ++dx) {
+                if (dx==0 && dy==0) {
+                    continue;
+                } else {
+                    log.info("(" + dx + "," + dy+")");
+                    checkQueenMovesForDirection(color, legalMoves, startX, startY, dx, dy);
+                }
+            }
+        }
+//
+//        for(int x = startX+1, y=startY+1; x<dimension() && y<dimension(); x++, y++) {
+//            Position nextPosition = Position.fromZeroIndexed(x, y);
+//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+//        }
+//        for(int x = startX-1, y=startY-1; x>=0 && y>-1; x--,y--) {
+//            Position nextPosition = Position.fromZeroIndexed(x, y);
+//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+//        }
+//        for(int x = startX-1, y = startY+1; x>=0  && y<dimension(); x=x-1, y++) {
+//            Position nextPosition = Position.fromZeroIndexed(x, y);
+//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+//        }
+//        for(int x = startX+1, y = startY-1; x<dimension() && y>=0; x++, y--) {
+//            Position nextPosition = Position.fromZeroIndexed(x, y);
+//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+//        }
+//        for(var x = startX+1; x<dimension(); x++) {
+//            Position nextPosition = Position.fromZeroIndexed(x, startY);
+//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+//        }
+//        for(var x = startX-1; x>=0; x--) {
+//            Position nextPosition = Position.fromZeroIndexed(x, startY);
+//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+//        }
+//        for(var y = startY+1; y<dimension(); y++) {
+//            Position nextPosition = Position.fromZeroIndexed(startX, y);
+//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+//        }
+//        for(var y = startY-1; y>=0; y--) {
+//            Position nextPosition = Position.fromZeroIndexed(startX, y);
+//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+//        }
+        log.debug("legalMoves="+legalMoves.stream().map(m->m.toString()).collect(Collectors.joining("\n")));
         return legalMoves;
+    }
+
+    private void checkQueenMovesForDirection(Color color, ArrayList<Position> legalMoves, final int startX, final int startY,
+                                             final int dx, final int dy) {
+        for (int x=startX+dx, y=startY+dy;
+             x>=0 && y>=0 && x<dimension() && y<dimension();
+             x=x+dx, y=y+dy)
+        {
+            log.info("queen checking (" + x + "," + y+")");
+            var nextPosition = Position.fromZeroIndexed(x, y);
+           if (addLegalMoveIfPossible(legalMoves, nextPosition, color)){
+               break;
+           } else {
+               log.debug("adding legal move "+nextPosition);
+           }
+        }
     }
 
     private List<Position> getLegalMoves4Bishop(Position pos, Color color) {
@@ -154,19 +168,19 @@ public class Board {
 
         for(int x = startX+1, y=startY+1; x<dimension() && y<dimension(); x++, y++) {
             Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
         }
         for(int x = startX-1, y=startY-1; x>=0 && y>-1; x--,y--) {
             Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
         }
         for(int x = startX-1, y = startY+1; x>=0  && y<dimension(); x=x-1, y++) {
             Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
         }
         for(int x = startX+1, y = startY-1; x<dimension() && y>=0; x++, y--) {
             Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
         }
 
         return legalMoves;
@@ -179,24 +193,25 @@ public class Board {
 
         for(var x = startX+1; x<dimension(); x++) {
             Position nextPosition = Position.fromZeroIndexed(x, startY);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
         }
         for(var x = startX-1; x>=0; x--) {
             Position nextPosition = Position.fromZeroIndexed(x, startY);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
         }
         for(var y = startY+1; y<dimension(); y++) {
             Position nextPosition = Position.fromZeroIndexed(startX, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
         }
         for(var y = startY-1; y>=0; y--) {
             Position nextPosition = Position.fromZeroIndexed(startX, y);
-            if (shouldStopWalk(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
         }
         return legalMoves;
     }
 
-    private boolean shouldStopWalk(ArrayList<Position> legalMoves, Position nextPosition, Color color) {
+    // TODO - flip flop the return values - we do the opposite of what it seems to be
+    private boolean addLegalMoveIfPossible(ArrayList<Position> legalMoves, Position nextPosition, Color color) {
         var nextPiece = getPiece(nextPosition);
         if (nextPiece == null) {
             legalMoves.add(nextPosition);
@@ -240,7 +255,7 @@ public class Board {
 
     public String toString(IPieceFormatter pf) {
         StringBuilder sb = new StringBuilder();
-        sb.append("   ");
+        sb.append("\n   ");
         sb.append(IntStream.range(STARTING_LETTER, STARTING_LETTER+dimension())
                 .mapToObj(i->Character.toString((char)i))
                 .collect(Collectors.joining(COLUMN_SPACING)));
@@ -256,7 +271,6 @@ public class Board {
         }
         return sb.toString();
     }
-
     public String toString() {
         return toString(new PieceFormatter());
     }

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 @Log4j2
@@ -91,28 +92,81 @@ class BoardTest {
         var board = StandardSizeBoard.buildEmptyBoard();
         board.setUpNonPawnRows();
         log.trace(board);
-        board.movePiece(Position.fromZeroIndexed(3,0), Position.fromZeroIndexed(3, 3));
+        board.movePiece(Position.fromZeroIndexed(3, 0), Position.fromZeroIndexed(3, 3));
         log.trace(board);
     }
+
     @org.junit.jupiter.api.Test
     void legalDiagonalQueenMoveWorks() {
         var board = StandardSizeBoard.buildEmptyBoard();
         board.setUpNonPawnRows();
         log.trace(board);
-        board.movePiece(Position.fromZeroIndexed(3,0), Position.fromZeroIndexed(2, 1));
+        board.movePiece(Position.fromZeroIndexed(3, 0), Position.fromZeroIndexed(2, 1));
         log.trace(board);
     }
+
     @org.junit.jupiter.api.Test
     void legalBishopMoveWorks() {
         var board = StandardSizeBoard.buildEmptyBoard();
         board.setUpNonPawnRows();
         log.trace(board);
-        board.movePiece(Position.fromZeroIndexed(2,0), Position.fromZeroIndexed(3, 1));
+        board.movePiece(Position.fromZeroIndexed(2, 0), Position.fromZeroIndexed(3, 1));
         log.trace(board);
     }
 
+    //call the function that we made,
+    // give it the input as the name of the
+    // text file we want to read
+//@org.junit.jupiter.api.Test
+//void spitOutString(){
+//        boardParser("SampleBoard.txt");
+//}
     @org.junit.jupiter.api.Test
     void legalKingMoveWorks() {
+        String boardString = """
+                R N B Q K B N R
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . p . p . . .
+                r n b k q b n r
+                """;
+
+        // King is in d8, moving to d7
+        StandardSizeBoard board = BoardParser.parseString(boardString);
+        var legalMoves = board.getLegalMoves(Position.fromBoardCoordinate('D', 8));
+        Assertions.assertEquals(Stream.of("D7").map(s->Position.fromBoardCoordinate(s))
+                .collect(Collectors.toSet()),
+                legalMoves.stream().collect(Collectors.toSet()));
+    }
+
+    @org.junit.jupiter.api.Test
+    void legalQueenMoveWorks() {
+        String boardString = """
+                R N B Q K B N R
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . p p p p . .
+                r n b k q b n r
+                """;
+
+        // Queen is in E8
+        StandardSizeBoard board = BoardParser.parseString(boardString);
+        log.debug(board.toString());
+        var legalMoves = board.getLegalMoves(Position.fromBoardCoordinate('E', 8));
+        Assertions.assertEquals(0, legalMoves.size());
+        //        Assertions.assertEquals(Stream.of("D7").map(s->Position.fromBoardCoordinate(s))
+//                        .collect(Collectors.toSet()),
+//                legalMoves.stream().collect(Collectors.toSet()));
+    }
+
+    @org.junit.jupiter.api.Test
+    void parseString() {
         String boardString = """
                 R N B Q K B N R
                 P P P P P P P P
@@ -124,10 +178,21 @@ class BoardTest {
                 r n b k q b n r""";
 
         // King is in c3
-        StandardSizeBoard board = new StandardSizeBoard(boardString);
-        var legalMoves =
-                board.getLegalMoves(Position.fromBoardCoordinate('c', 1));
-        Assertions.assertEquals(Set.of("c2"),
-                legalMoves.stream().collect(Collectors.toSet()));
+        StandardSizeBoard board = BoardParser.parseString(boardString);
+        var createdBoardString = board.toString(new PieceFormatter() {
+            @Override
+            public String toString(Piece p) {
+                if (p == null) {
+                    return ".";
+                }
+                var c = p.toString();
+                if (p.color == Color.Red) {
+                    return c.toUpperCase();
+                } else {
+                    return c.toLowerCase();
+                }
+            }
+        }).equals(boardString);
+        System.out.println(createdBoardString);
     }
 }

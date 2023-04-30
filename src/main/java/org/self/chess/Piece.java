@@ -9,10 +9,9 @@ public class Piece {
         this.color = color;
     }
 
-    public static PieceType parse(char c) {
-        switch (c) {
+    public static PieceType parseType(char c) {
+        switch (Character.toUpperCase(c)) {
             case 'P':
-            case '\u2659':
                 return PieceType.Pawn;
             case 'R':
                 return PieceType.Rook;
@@ -24,20 +23,20 @@ public class Piece {
                 return PieceType.Queen;
             case 'K':
                 return PieceType.King;
-            case 'p':
-                return PieceType.Pawn;
-            case 'r':
-                return PieceType.Rook;
-            case 'n':
-                return PieceType.Knight;
-            case 'b':
-                return PieceType.Bishop;
-            case 'q':
-                return PieceType.Queen;
-            case 'k':
-                return PieceType.King;
             default:
-                throw new RuntimeException("Unexpected piece character: "+c);
+                return null;
+        }
+    }
+
+    public static Piece parse(char c) {
+        var pt = parseType(c);
+
+        if (pt == null) {
+            return null;
+        } else if (Character.isUpperCase(c)) {
+            return new Piece(pt, Color.Red);
+        } else {
+            return new Piece(pt, Color.Blue);
         }
     }
 
