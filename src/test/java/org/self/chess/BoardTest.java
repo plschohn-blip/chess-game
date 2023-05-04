@@ -89,12 +89,28 @@ class BoardTest {
 
     @org.junit.jupiter.api.Test
     void legalStraightQueenMoveWorks() {
-        var board = StandardSizeBoard.buildEmptyBoard();
-        board.setUpNonPawnRows();
-        log.trace(board);
-        board.movePiece(Position.fromZeroIndexed(3, 0), Position.fromZeroIndexed(3, 3));
-        log.trace(board);
+        String boardString = """
+    R N B Q K B N R
+    . . P . P . . .
+    . . . P . . . .
+    . . . . . . . .
+    . . . . . . . .
+    . . . . . . . .
+    . . . . . . . .
+    r n b k q b n r
+    """;
+
+        StandardSizeBoard board = BoardParser.parseString(boardString);
+        log.debug(board);
+        var queenPosition = Position.fromBoardCoordinate('D', 1);
+        var legalMoves = board.getLegalMoves(queenPosition);
+
+        Assertions.assertEquals(Stream.of("D2").map(s->Position.fromBoardCoordinate(s))
+                        .collect(Collectors.toSet()),
+                legalMoves.stream().collect(Collectors.toSet()));
     }
+
+
 
     @org.junit.jupiter.api.Test
     void legalDiagonalQueenMoveWorks() {
@@ -115,15 +131,15 @@ class BoardTest {
     }
 
     //call the function that we made,
-    // give it the input as the name of the
-    // text file we want to read
+// give it the input as the name of the
+// text file we want to read
 //@org.junit.jupiter.api.Test
 //void spitOutString(){
 //        boardParser("SampleBoard.txt");
 //}
-    @org.junit.jupiter.api.Test
-    void legalKingMoveWorks() {
-        String boardString = """
+@org.junit.jupiter.api.Test
+void legalKingMoveWorks() {
+String boardString = """
                 R N B Q K B N R
                 . . . . . . . .
                 . . . . . . . .
@@ -134,7 +150,7 @@ class BoardTest {
                 r n b k q b n r
                 """;
 
-        // King is in d8, moving to d7
+        // King is in d8
         StandardSizeBoard board = BoardParser.parseString(boardString);
         var legalMoves = board.getLegalMoves(Position.fromBoardCoordinate('D', 8));
         Assertions.assertEquals(Stream.of("D7").map(s->Position.fromBoardCoordinate(s))

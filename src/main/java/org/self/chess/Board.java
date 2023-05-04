@@ -97,51 +97,15 @@ public class Board {
         final var startX = pos.x;
         final var startY = pos.y;
 
-
         for (int dy = -1; dy<=1; ++dy) {
             for (int dx =-1; dx<=1; ++dx) {
-                if (dx==0 && dy==0) {
-                    continue;
-                } else {
+                if ((dx | dy)!=0) {
                     log.info("(" + dx + "," + dy+")");
                     checkQueenMovesForDirection(color, legalMoves, startX, startY, dx, dy);
                 }
             }
         }
-//
-//        for(int x = startX+1, y=startY+1; x<dimension() && y<dimension(); x++, y++) {
-//            Position nextPosition = Position.fromZeroIndexed(x, y);
-//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
-//        }
-//        for(int x = startX-1, y=startY-1; x>=0 && y>-1; x--,y--) {
-//            Position nextPosition = Position.fromZeroIndexed(x, y);
-//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
-//        }
-//        for(int x = startX-1, y = startY+1; x>=0  && y<dimension(); x=x-1, y++) {
-//            Position nextPosition = Position.fromZeroIndexed(x, y);
-//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
-//        }
-//        for(int x = startX+1, y = startY-1; x<dimension() && y>=0; x++, y--) {
-//            Position nextPosition = Position.fromZeroIndexed(x, y);
-//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
-//        }
-//        for(var x = startX+1; x<dimension(); x++) {
-//            Position nextPosition = Position.fromZeroIndexed(x, startY);
-//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
-//        }
-//        for(var x = startX-1; x>=0; x--) {
-//            Position nextPosition = Position.fromZeroIndexed(x, startY);
-//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
-//        }
-//        for(var y = startY+1; y<dimension(); y++) {
-//            Position nextPosition = Position.fromZeroIndexed(startX, y);
-//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
-//        }
-//        for(var y = startY-1; y>=0; y--) {
-//            Position nextPosition = Position.fromZeroIndexed(startX, y);
-//            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
-//        }
-        log.debug("legalMoves="+legalMoves.stream().map(m->m.toString()).collect(Collectors.joining("\n")));
+
         return legalMoves;
     }
 
@@ -151,13 +115,10 @@ public class Board {
              x>=0 && y>=0 && x<dimension() && y<dimension();
              x=x+dx, y=y+dy)
         {
-            log.info("queen checking (" + x + "," + y+")");
             var nextPosition = Position.fromZeroIndexed(x, y);
-           if (addLegalMoveIfPossible(legalMoves, nextPosition, color)){
-               break;
-           } else {
-               log.debug("adding legal move "+nextPosition);
-           }
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)){
+                break;
+            }
         }
     }
 
@@ -210,7 +171,7 @@ public class Board {
         return legalMoves;
     }
 
-    // TODO - flip flop the return values - we do the opposite of what it seems to be
+    // TODO - flop flip  the return values - we do the opposite of what it seems to be
     private boolean addLegalMoveIfPossible(ArrayList<Position> legalMoves, Position nextPosition, Color color) {
         var nextPiece = getPiece(nextPosition);
         if (nextPiece == null) {
