@@ -51,13 +51,13 @@ public class Board {
         //if the piece is null, dont check type.
         switch(piece.type){
             case Pawn:
-                break;
+                return getLegalMoves4Pawn(pos, piece.color);
             case Rook:
                 return getLegalMoves4Rook(pos, piece.color);
             case Bishop:
                 return getLegalMoves4Bishop(pos,  piece.color);
             case Knight:
-                break;
+                return getLegalMoves4Knight(pos, piece.color);
             case Queen:
                 return getLegalMoves4Queen(pos, piece.color);
             case King:
@@ -66,6 +66,17 @@ public class Board {
                 throw new RuntimeException("unknown piece type: "+piece.type);
         }
         throw new RuntimeException("Not Implemented Yet");
+    }
+
+    private List<Position> getLegalMoves4Pawn(Position pos, Color color) {
+        var legalMoves = new ArrayList<Position>();
+        final var startX = pos.x;
+        final var startY = pos.y;
+        var delta =  color == Color.Red ? 1 : -1;
+
+        int y = Math.max(0, startY + delta);
+
+        return legalMoves;
     }
 
     private List<Position> getLegalMoves4King(Position pos, Color color) {
@@ -170,6 +181,30 @@ public class Board {
         }
         return legalMoves;
     }
+
+    private List<Position> getLegalMoves4Knight(Position pos, Color color) {
+        var legalMoves = new ArrayList<Position>();
+        final var startX = pos.x;
+        final var startY = pos.y;
+
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                if (Math.abs(dx * dy) == 2) {
+                    int x = startX + dx;
+                    int y = startY + dy;
+                    if (x >= 0 && y >= 0 && x < dimension() && y < dimension()) {
+                        var nextPosition = Position.fromZeroIndexed(x, y);
+                        if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        return legalMoves;
+    }
+
 
     // TODO - flop flip  the return values - we do the opposite of what it seems to be
     private boolean addLegalMoveIfPossible(ArrayList<Position> legalMoves, Position nextPosition, Color color) {

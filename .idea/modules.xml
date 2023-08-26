@@ -4,6 +4,8 @@
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/Chess.main.iml" filepath="$PROJECT_DIR$/.idea/modules/Chess.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/Chess.test.iml" filepath="$PROJECT_DIR$/.idea/modules/Chess.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/GitHub.Chess.main.iml" filepath="$PROJECT_DIR$/.idea/modules/GitHub.Chess.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/GitHub.Chess.test.iml" filepath="$PROJECT_DIR$/.idea/modules/GitHub.Chess.test.iml" />
     </modules>
   </component>
 </project>
