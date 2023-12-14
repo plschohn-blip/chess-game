@@ -1,34 +1,24 @@
 package org.self.chess;
 
-import lombok.ToString;
+import lombok.NonNull;
 
 public class PieceFormatter implements IPieceFormatter {
-    @Override
     public String toString(Piece p) {
-        if (null == p) {
-            return ".";
-        } else {
-            PieceType t = p.type;
-            Color c = p.color;
-            return getPlayerColorString(c) + getPieceCharacter(t,c) + "\u001b[0m";
-        }
+        return null == p ? "." : getPlayingPiece(p);
     }
 
-    private String getPlayerColorString(Color c) {
-        switch (c) {
-            case Blue:
-                return "\u001b[34m";
-            case Red:
-                return "\u001b[31m";
-        }
-        throw new RuntimeException("unknown color: "+c);
+    protected String getPlayingPiece(@NonNull Piece p) {
+        PieceType t = p.type;
+        Color c = p.color;
+        return String.valueOf(getPieceCharacter(t,c));
+
     }
 
-    private static char getPieceCharacter(PieceType p, Color c) {
+    protected char getPieceCharacter(PieceType p, Color c) {
         return (char) (getPieceCharacter(p) + (char) (c==Color.Blue ? 6 : 0));
     }
 
-    private static char getPieceCharacter(PieceType p) {
+    protected char getPieceCharacter(PieceType p) {
         switch (p) {
             case Pawn:
                 return '\u2659';

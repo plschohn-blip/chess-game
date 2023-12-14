@@ -65,7 +65,6 @@ public class Board {
             default:
                 throw new RuntimeException("unknown piece type: "+piece.type);
         }
-        throw new RuntimeException("Not Implemented Yet");
     }
 
     private List<Position> getLegalMoves4Pawn(Position pos, Color color) {
@@ -268,6 +267,6 @@ public class Board {
         return sb.toString();
     }
     public String toString() {
-        return toString(new PieceFormatter());
+        return toString(new TerminalPieceFormatter());
     }
 }

@@ -3,8 +3,6 @@ package org.self.chess;
 import lombok.extern.log4j.Log4j2;
 import org.junit.jupiter.api.Assertions;
 
-import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -195,7 +193,7 @@ String boardString = """
 
         // King is in c3
         StandardSizeBoard board = BoardParser.parseString(boardString);
-        var createdBoardString = board.toString(new PieceFormatter() {
+        var createdBoardString = board.toString(new TerminalPieceFormatter() {
             @Override
             public String toString(Piece p) {
                 if (p == null) {
