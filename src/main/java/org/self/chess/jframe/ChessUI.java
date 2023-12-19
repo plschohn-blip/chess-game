@@ -4,6 +4,7 @@ import org.self.chess.*;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -15,7 +16,8 @@ public class ChessUI extends JFrame {
     public ChessUI() {
         setTitle("Chess Game");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(600, 600);
+        setSize(1000, 1000
+        );
 
         chessBoard = StandardSizeBoard.buildStartingBoard();
         pieceFormatter = new PieceFormatter();
@@ -23,8 +25,6 @@ public class ChessUI extends JFrame {
 
         setLayout(new GridLayout(8, 8));
         addChessButtons();
-
-        // Example FEN string for initial ch
 
         setVisible(true);
     }
@@ -34,20 +34,25 @@ public class ChessUI extends JFrame {
 
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
-                chessButtons[row][col] = new JButton();
-                chessButtons[row][col].setFont(new Font("Arial", Font.PLAIN, 40));
-                chessButtons[row][col].setFocusPainted(false);
-                int finalRow = row;
-                int finalCol = col;
+                var button = new JButton();
+                chessButtons[row][col] = button;
 
-                chessButtons[row][col].setText(pieceFormatter.toString(chessBoard.getPiece(Position.fromZeroIndexed(row, col))));
+                final int finalRow = row;
+                final int finalCol = col;
 
-//                chessButtons[row][col].addActionListener(new ActionListener() {
-//                    @Override
-//                    public void actionPerformed(ActionEvent e) {
-//                        handleChessButtonClick(finalRow, finalCol);
-//                    }
-//                });
+                var piece = chessBoard.getPiece(Position.fromZeroIndexed(row, col));
+                if (piece != null) {
+                    button.setText(pieceFormatter.toString(new Piece(piece.type, org.self.chess.Color.Blue)));
+                    button.setForeground(piece.color == org.self.chess.Color.Blue ? Color.BLACK : Color.WHITE);
+                }
+                button.setFont(new Font("Arial", Font.PLAIN, 80));
+                button.setOpaque(true);
+                button.setBorder(null);
+                button.setFocusPainted(true);
+                button.setContentAreaFilled(true);
+                button.setBackground(((((row % 2 == 0) ? 1 : 0) + col) % 2 == 0) ?
+                        Color.decode("0xeb5002") : Color.decode("0x401204"));
+                button.addActionListener(e -> handleChessButtonClick(finalRow, finalCol));
             }
         }
     }
@@ -61,16 +66,16 @@ public class ChessUI extends JFrame {
     }
 
     private void handleChessButtonClick(int row, int col) {
-        // Handle the logic when a chess button is clicked
-        // This is where you'd implement your chess game logic
-        // For simplicity, let's just display the piece at the clicked position
-
         var piece = chessBoard.getPiece(Position.fromZeroIndexed(row, col));
-        if (piece != null) {
-            JOptionPane.showMessageDialog(this, "Piece: " + pieceFormatter.toString(piece));
-        } else {
-            JOptionPane.showMessageDialog(this, "Empty Square");
+        var legalMoves = chessBoard.getLegalMoves(Position.fromZeroIndexed(row, col));
+        for (var lm : legalMoves) {
+            chessButtons[lm.x][lm.y].setBackground(Color.YELLOW);
         }
+//        if (piece != null) {
+//            JOptionPane.showMessageDialog(this, "Piece: " + pieceFormatter.toString(piece));
+//        } else {
+//            JOptionPane.showMessageDialog(this, "Empty Square");
+//        }
     }
 
     public static void main(String[] args) {
