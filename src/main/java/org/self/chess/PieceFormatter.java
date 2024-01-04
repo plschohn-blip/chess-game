@@ -21,17 +21,17 @@ public class PieceFormatter implements IPieceFormatter {
     protected char getPieceCharacter(PieceType p) {
         switch (p) {
             case Pawn:
-                return '\u2659';
+                return '♙';
             case Bishop:
-                return '\u2657';
+                return '♗';
             case King:
-                return '\u2654';
+                return '♔';
             case Knight:
-                return '\u2658';
+                return '♘';
             case Queen:
-                return '\u2655';
+                return '♕';
             case Rook:
-                return '\u2656';
+                return '♖';
             default:
                 throw new RuntimeException("Unkown piece type: "+ p);
         }

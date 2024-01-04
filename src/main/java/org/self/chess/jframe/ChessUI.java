@@ -1,17 +1,20 @@
 package org.self.chess.jframe;
 
+import lombok.NonNull;
 import org.self.chess.*;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.Color;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+
 
 public class ChessUI extends JFrame {
-    private JButton[][] chessButtons;
-    private final Board chessBoard;
-    private final PieceFormatter pieceFormatter;
+    private @NonNull JButton[][] chessButtons;
+
+    private Position selectedPosition;
+    private @NonNull final Board chessBoard;
+    private @NonNull final PieceFormatter pieceFormatter;
+    private Piece selectedPiece;
 
     public ChessUI() {
         setTitle("Chess Game");
@@ -50,11 +53,10 @@ public class ChessUI extends JFrame {
                 button.setBorder(null);
                 button.setFocusPainted(true);
                 button.setContentAreaFilled(true);
-                button.setBackground(((((row % 2 == 0) ? 1 : 0) + col) % 2 == 0) ?
-                        Color.decode("0xeb5002") : Color.decode("0x401204"));
-                button.addActionListener(e -> handleChessButtonClick(finalRow, finalCol));
+                button.addActionListener(e -> handleSquareSelected(finalRow, finalCol));
             }
         }
+        setDefaultBackground();
     }
 
     private void addChessButtons() {
@@ -65,20 +67,90 @@ public class ChessUI extends JFrame {
         }
     }
 
-    private void handleChessButtonClick(int row, int col) {
-        var piece = chessBoard.getPiece(Position.fromZeroIndexed(row, col));
-        var legalMoves = chessBoard.getLegalMoves(Position.fromZeroIndexed(row, col));
-        for (var lm : legalMoves) {
-            chessButtons[lm.x][lm.y].setBackground(Color.YELLOW);
+    private void handleSquareSelected(int row, int col) {
+        if (selectedPosition == null) {
+            selectedPosition = Position.fromZeroIndexed(row, col);
+            selectedPiece = chessBoard.getPiece(selectedPosition);
+            highlightLegalMoves(selectedPosition);
+        } else {
+
+            Position destination = Position.fromZeroIndexed(row, col);
+
+            try {
+
+                if (selectedPiece != null) {
+
+                    Piece capturedPiece = chessBoard.movePiece(selectedPosition, destination);
+
+                    refreshChessButtons();
+
+                }
+            } catch (IllegalMoveException e) {
+                JOptionPane.showMessageDialog(this, "Illegal Move!");
+            }
+
+
+            setDefaultBackground();
+            selectedPosition = null;
+            selectedPiece = null;
         }
-//        if (piece != null) {
-//            JOptionPane.showMessageDialog(this, "Piece: " + pieceFormatter.toString(piece));
-//        } else {
-//            JOptionPane.showMessageDialog(this, "Empty Square");
-//        }
+    }
+
+
+
+    private void refreshChessButtons() {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                var button = chessButtons[row][col];
+                var piece = chessBoard.getPiece(Position.fromZeroIndexed(row, col));
+
+                if (piece != null) {
+                    button.setText(pieceFormatter.toString(new Piece(piece.type, org.self.chess.Color.Blue)));
+                    button.setForeground(piece.color == org.self.chess.Color.Blue ? Color.BLACK : Color.WHITE);
+                } else {
+                    button.setText("");
+                    button.setForeground(null);
+                }
+
+
+            }
+        }
+    }
+
+
+
+    private void highlightLegalMoves(Position position) {
+        if (position == null) {
+            return;
+        }
+
+        setDefaultBackground();
+
+        for (var lm : chessBoard.getLegalMoves(position)) {
+            if (lm != null && lm.x >= 0 && lm.x < 8 && lm.y >= 0 && lm.y < 8) {
+                chessButtons[lm.x][lm.y].setBackground(Color.YELLOW);
+            }
+        }
+    }
+
+
+
+    private void setDefaultBackground() {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                var button = chessButtons[row][col];
+
+                button.setBackground(((((row % 2 == 0) ? 1 : 0) + col) % 2 == 0) ?
+                        Color.decode("0xeb5002") : Color.decode("0x401204"));
+
+                button.setBorder(null);
+                button.setContentAreaFilled(false);
+                button.setOpaque(true);
+            }
+        }
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new ChessUI());
+        SwingUtilities.invokeLater(ChessUI::new);
     }
 }

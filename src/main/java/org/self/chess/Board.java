@@ -69,23 +69,48 @@ public class Board {
 
     private List<Position> getLegalMoves4Pawn(Position pos, Color color) {
         var legalMoves = new ArrayList<Position>();
-        final var startX = pos.x;
-        final var startY = pos.y;
-        var delta =  color == Color.Red ? 1 : -1;
+        final var x = pos.x;
+        final var y = pos.y;
 
-        int y = Math.max(0, startY + delta);
+        int forward = (color == Color.Blue) ? -1 : 1;
+
+        Position nextPosition = Position.fromZeroIndexed(x, y + forward);
+        if (isWithinBounds(nextPosition) && getPiece(nextPosition) == null) {
+            legalMoves.add(nextPosition);
+        }
+
+        if ((color == Color.Blue && y == 6) || (color == Color.Red && y == 1)) {
+            nextPosition = Position.fromZeroIndexed(x, y + 2 * forward);
+            if (isWithinBounds(nextPosition) && getPiece(nextPosition) == null) {
+                legalMoves.add(nextPosition);
+            }
+        }
+
+        int[] captureOffsets = {-1, 1};
+        for (int offset : captureOffsets) {
+            nextPosition = Position.fromZeroIndexed(x + offset, y + forward);
+            if (isWithinBounds(nextPosition)) {
+                Piece nextPiece = getPiece(nextPosition);
+                if (nextPiece != null && !nextPiece.color.equals(color)) {
+                    legalMoves.add(nextPosition);
+                }
+            }
+        }
 
         return legalMoves;
     }
+
+
+
+    private boolean isWithinBounds(Position position) {
+        return position.x >= 0 && position.x < dimension() && position.y >= 0 && position.y < dimension();
+    }
+
 
     private List<Position> getLegalMoves4King(Position pos, Color color) {
         var legalMoves = new ArrayList<Position>();
         final var startX = pos.x;
         final var startY = pos.y;
-
-        // (x+1, x, x-1)
-        // (y+1, y, y-1)
-        // except for (x,y) and when position is off board or on another piece
 
         for (int y = Math.max(0,startY-1); y<=Math.min(startY+1, this.dimension()-1); ++y) {
             for (int x = Math.max(0,startX-1); x<=Math.min(startX+1, this.dimension()-1); ++x) {
@@ -193,9 +218,7 @@ public class Board {
                     int y = startY + dy;
                     if (x >= 0 && y >= 0 && x < dimension() && y < dimension()) {
                         var nextPosition = Position.fromZeroIndexed(x, y);
-                        if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) {
-                            break;
-                        }
+                        addLegalMoveIfPossible(legalMoves, nextPosition, color);
                     }
                 }
             }
@@ -225,7 +248,7 @@ public class Board {
      * @param to
      * @return the piece taken if any was taken, otherwise null
      */
-    protected Piece movePiece(Position from, Position to) {
+    public Piece movePiece(Position from, Position to) {
         var legalMoves = getLegalMoves(from);
         if (!legalMoves.contains(to)) {
             throw new IllegalMoveException();
