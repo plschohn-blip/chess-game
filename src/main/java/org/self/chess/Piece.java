@@ -34,9 +34,9 @@ public class Piece {
         if (pt == null) {
             return null;
         } else if (Character.isUpperCase(c)) {
-            return new Piece(pt, Color.Red);
+            return new Piece(pt, Color.High);
         } else {
-            return new Piece(pt, Color.Blue);
+            return new Piece(pt, Color.Low);
         }
     }
 

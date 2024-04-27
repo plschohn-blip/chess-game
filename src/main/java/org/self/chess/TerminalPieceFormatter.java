@@ -13,9 +13,9 @@ public class TerminalPieceFormatter extends PieceFormatter {
 
     private String getPlayerColorString(Color c) {
         switch (c) {
-            case Blue:
+            case High:
                 return "\u001b[34m";
-            case Red:
+            case Low:
                 return "\u001b[31m";
         }
         throw new RuntimeException("unknown color: "+c);

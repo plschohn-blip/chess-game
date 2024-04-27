@@ -2,6 +2,9 @@
 .gradle
 
 # Ignore Gradle build output directory
+.idea
+out
 build
 *.iml
 .DS_Store
+*.class

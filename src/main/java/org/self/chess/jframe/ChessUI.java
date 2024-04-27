@@ -45,8 +45,8 @@ public class ChessUI extends JFrame {
 
                 var piece = chessBoard.getPiece(Position.fromZeroIndexed(row, col));
                 if (piece != null) {
-                    button.setText(pieceFormatter.toString(new Piece(piece.type, org.self.chess.Color.Blue)));
-                    button.setForeground(piece.color == org.self.chess.Color.Blue ? Color.BLACK : Color.WHITE);
+                    button.setText(pieceFormatter.toString(new Piece(piece.type, org.self.chess.Color.High)));
+                    button.setForeground(piece.color == org.self.chess.Color.High ? Color.BLACK : Color.WHITE);
                 }
                 button.setFont(new Font("Arial", Font.PLAIN, 80));
                 button.setOpaque(true);
@@ -105,8 +105,8 @@ public class ChessUI extends JFrame {
                 var piece = chessBoard.getPiece(Position.fromZeroIndexed(row, col));
 
                 if (piece != null) {
-                    button.setText(pieceFormatter.toString(new Piece(piece.type, org.self.chess.Color.Blue)));
-                    button.setForeground(piece.color == org.self.chess.Color.Blue ? Color.BLACK : Color.WHITE);
+                    button.setText(pieceFormatter.toString(new Piece(piece.type, org.self.chess.Color.High)));
+                    button.setForeground(piece.color == org.self.chess.Color.High ? Color.BLACK : Color.WHITE);
                 } else {
                     button.setText("");
                     button.setForeground(null);

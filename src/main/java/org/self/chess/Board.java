@@ -72,14 +72,14 @@ public class Board {
         final var x = pos.x;
         final var y = pos.y;
 
-        int forward = (color == Color.Blue) ? -1 : 1;
+        int forward = (color == Color.High) ? -1 : 1;
 
         Position nextPosition = Position.fromZeroIndexed(x, y + forward);
         if (isWithinBounds(nextPosition) && getPiece(nextPosition) == null) {
             legalMoves.add(nextPosition);
         }
 
-        if ((color == Color.Blue && y == 6) || (color == Color.Red && y == 1)) {
+        if ((color == Color.High && y == 6) || (color == Color.Low && y == 1)) {
             nextPosition = Position.fromZeroIndexed(x, y + 2 * forward);
             if (isWithinBounds(nextPosition) && getPiece(nextPosition) == null) {
                 legalMoves.add(nextPosition);

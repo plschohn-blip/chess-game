@@ -14,7 +14,7 @@ class BoardTest {
     void getPiece() {
         var board = StandardSizeBoard.buildStartingBoard();
         var p11 = board.getPiece(Position.fromZeroIndexed(0, 0));
-        Assertions.assertEquals(Color.Blue, p11.color);
+        Assertions.assertEquals(Color.Low, p11.color);
         Assertions.assertEquals(PieceType.Rook, p11.type);
     }
 
@@ -88,14 +88,14 @@ class BoardTest {
     @org.junit.jupiter.api.Test
     void legalStraightQueenMoveWorks() {
         String boardString = """
-    R N B Q K B N R
-    . . P . P . . .
-    . . . P . . . .
-    . . . . . . . .
-    . . . . . . . .
-    . . . . . . . .
-    . . . . . . . .
     r n b k q b n r
+    . . p . p . . .
+    . . . p . . . .
+    . . . . . . . .
+    . . . . . . . .
+    . . . . . . . .
+    . . . . . . . .
+    R N B Q K B N R
     """;
 
         StandardSizeBoard board = BoardParser.parseString(boardString);
@@ -138,14 +138,14 @@ class BoardTest {
 @org.junit.jupiter.api.Test
 void legalKingMoveWorks() {
 String boardString = """
-                R N B Q K B N R
-                . . . . . . . .
-                . . . . . . . .
-                . . . . . . . .
-                . . . . . . . .
-                . . . . . . . .
-                . . p . p . . .
                 r n b k q b n r
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . P . P . . .
+                R N B K Q B N R
                 """;
 
         // King is in d8
@@ -159,14 +159,14 @@ String boardString = """
     @org.junit.jupiter.api.Test
     void legalQueenMoveWorks() {
         String boardString = """
-                R N B Q K B N R
-                . . . . . . . .
-                . . . . . . . .
-                . . . . . . . .
-                . . . . . . . .
-                . . . . . . . .
-                . . p p p p . .
                 r n b k q b n r
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . P P P P . .
+                R N B K Q B N R
                 """;
 
         // Queen is in E8
@@ -180,16 +180,39 @@ String boardString = """
     }
 
     @org.junit.jupiter.api.Test
+    void legaPawnMoveWorks() {
+        String boardString = """
+                r n b k q b n r
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . . . . . .
+                . . . p . p . .
+                . . P P P P . .
+                R N B K Q B N R
+                """;
+
+        StandardSizeBoard board = BoardParser.parseString(boardString);
+        log.debug(board.toString());
+        var legalMoves = board.getLegalMoves(Position.fromBoardCoordinate('E', 7));
+        Assertions.assertEquals(4, legalMoves.size());
+        //        Assertions.assertEquals(Stream.of("D7").map(s->Position.fromBoardCoordinate(s))
+//                        .collect(Collectors.toSet()),
+//                legalMoves.stream().collect(Collectors.toSet()));
+    }
+
+    @org.junit.jupiter.api.Test
     void parseString() {
         String boardString = """
-                R N B Q K B N R
-                P P P P P P P P
+                r n b k q b n r
+                p p p p p p p p
                 . . . . . . . .
                 . . . . . . . .
-                p . . . . . . .
+                P . . . . . . .
                 . . . . . . . .
-                . p p . p p p p
-                r n b k q b n r""";
+                . P P . P P P P
+                R N B K Q B N R
+                """;
 
         // King is in c3
         StandardSizeBoard board = BoardParser.parseString(boardString);
@@ -200,7 +223,7 @@ String boardString = """
                     return ".";
                 }
                 var c = p.toString();
-                if (p.color == Color.Red) {
+                if (p.color == Color.Low) {
                     return c.toUpperCase();
                 } else {
                     return c.toLowerCase();

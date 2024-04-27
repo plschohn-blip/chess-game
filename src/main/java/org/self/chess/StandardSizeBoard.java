@@ -1,8 +1,5 @@
 package org.self.chess;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.StringReader;
 import java.util.function.BiConsumer;
 
 public final class StandardSizeBoard extends Board {
@@ -37,8 +34,8 @@ public final class StandardSizeBoard extends Board {
             addPiece(new Piece(PieceType.Rook, c), Position.fromZeroIndexed(7, y));
         };
 
-        setStandardRow.accept(0, Color.Blue);
-        setStandardRow.accept(DIMENSION-1, Color.Red);
+        setStandardRow.accept(0, Color.Low);
+        setStandardRow.accept(DIMENSION-1, Color.High);
     }
 
     private void setUpPawnRows() {
@@ -47,7 +44,7 @@ public final class StandardSizeBoard extends Board {
                 addPiece(new Piece(PieceType.Pawn, c), Position.fromZeroIndexed(i, y));
             }
         };
-        setPawnRow.accept(1, Color.Blue);
-        setPawnRow.accept(DIMENSION - 2, Color.Red);
+        setPawnRow.accept(1, Color.Low);
+        setPawnRow.accept(DIMENSION - 2, Color.High);
     }
 }

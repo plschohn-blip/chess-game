@@ -15,7 +15,7 @@ public class PieceFormatter implements IPieceFormatter {
     }
 
     protected char getPieceCharacter(PieceType p, Color c) {
-        return (char) (getPieceCharacter(p) + (char) (c==Color.Blue ? 6 : 0));
+        return (char) (getPieceCharacter(p) + (char) (c==Color.High ? 6 : 0));
     }
 
     protected char getPieceCharacter(PieceType p) {
