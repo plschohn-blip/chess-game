@@ -74,25 +74,27 @@ public class Board {
 
         int forward = (color == Color.High) ? -1 : 1;
 
-        Position nextPosition = Position.fromZeroIndexed(x, y + forward);
-        if (isWithinBounds(nextPosition) && getPiece(nextPosition) == null) {
-            legalMoves.add(nextPosition);
+        final Position firstPosition = Position.fromZeroIndexed(x, y + forward);
+        if (isWithinBounds(firstPosition) && getPiece(firstPosition) == null) {
+            legalMoves.add(firstPosition);
         }
 
         if ((color == Color.High && y == 6) || (color == Color.Low && y == 1)) {
-            nextPosition = Position.fromZeroIndexed(x, y + 2 * forward);
-            if (isWithinBounds(nextPosition) && getPiece(nextPosition) == null) {
-                legalMoves.add(nextPosition);
+            final var secondPosition = Position.fromZeroIndexed(x, y + 2 * forward);
+            if (isWithinBounds(secondPosition) &&
+                    getPiece(firstPosition) == null &&
+                    getPiece(secondPosition) == null) {
+                legalMoves.add(secondPosition);
             }
         }
 
         int[] captureOffsets = {-1, 1};
         for (int offset : captureOffsets) {
-            nextPosition = Position.fromZeroIndexed(x + offset, y + forward);
-            if (isWithinBounds(nextPosition)) {
-                Piece nextPiece = getPiece(nextPosition);
+            final var diagonalPosition = Position.fromZeroIndexed(x + offset, y + forward);
+            if (isWithinBounds(diagonalPosition)) {
+                Piece nextPiece = getPiece(diagonalPosition);
                 if (nextPiece != null && !nextPiece.color.equals(color)) {
-                    legalMoves.add(nextPosition);
+                    legalMoves.add(diagonalPosition);
                 }
             }
         }

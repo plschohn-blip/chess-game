@@ -186,16 +186,22 @@ String boardString = """
                 . . . . . . . .
                 . . . . . . . .
                 . . . . . . . .
-                . . . . . . . .
-                . . . p . p . .
-                . . P P P P . .
+                . . . . . p . .
+                . . . p . p P P
+                . P P P P P . .
                 R N B K Q B N R
                 """;
 
         StandardSizeBoard board = BoardParser.parseString(boardString);
         log.debug(board.toString());
-        var legalMoves = board.getLegalMoves(Position.fromBoardCoordinate('E', 7));
-        Assertions.assertEquals(4, legalMoves.size());
+        Assertions.assertEquals(2, board.getLegalMoves(Position.fromBoardCoordinate('B', 7)).size());
+        Assertions.assertEquals(3, board.getLegalMoves(Position.fromBoardCoordinate('C', 7)).size());
+        Assertions.assertEquals(0, board.getLegalMoves(Position.fromBoardCoordinate('D', 7)).size());
+        Assertions.assertEquals(4, board.getLegalMoves(Position.fromBoardCoordinate('E', 7)).size());
+        Assertions.assertEquals(0, board.getLegalMoves(Position.fromBoardCoordinate('F', 7)).size());
+        Assertions.assertEquals(2, board.getLegalMoves(Position.fromBoardCoordinate('G', 6)).size());
+        Assertions.assertEquals(1, board.getLegalMoves(Position.fromBoardCoordinate('H', 6)).size());
+
         //        Assertions.assertEquals(Stream.of("D7").map(s->Position.fromBoardCoordinate(s))
 //                        .collect(Collectors.toSet()),
 //                legalMoves.stream().collect(Collectors.toSet()));

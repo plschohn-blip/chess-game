@@ -16,12 +16,14 @@ public class ChessUI extends JFrame {
     private @NonNull final PieceFormatter pieceFormatter;
     private Piece selectedPiece;
 
+    private org.self.chess.Color turnColor;
+
     public ChessUI() {
         setTitle("Chess Game");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 1000
-        );
+        setSize(1000, 1000);
 
+        turnColor = org.self.chess.Color.Low;
         chessBoard = StandardSizeBoard.buildStartingBoard();
         pieceFormatter = new PieceFormatter();
         initializeChessButtons();
@@ -69,33 +71,39 @@ public class ChessUI extends JFrame {
 
     private void handleSquareSelected(int row, int col) {
         if (selectedPosition == null) {
-            selectedPosition = Position.fromZeroIndexed(row, col);
-            selectedPiece = chessBoard.getPiece(selectedPosition);
-            highlightLegalMoves(selectedPosition);
+            selectPiece(row, col);
         } else {
-
-            Position destination = Position.fromZeroIndexed(row, col);
-
-            try {
-
-                if (selectedPiece != null) {
-
-                    Piece capturedPiece = chessBoard.movePiece(selectedPosition, destination);
-
-                    refreshChessButtons();
-
-                }
-            } catch (IllegalMoveException e) {
-                JOptionPane.showMessageDialog(this, "Illegal Move!");
-            }
-
-
-            setDefaultBackground();
-            selectedPosition = null;
-            selectedPiece = null;
+            moveSelectedPiece(row, col);
         }
     }
 
+    private void selectPiece(int row, int col) {
+        var pos = Position.fromZeroIndexed(row, col);
+        var piece = chessBoard.getPiece(pos);
+        if (piece.color == turnColor) {
+            selectedPosition = pos;
+            selectedPiece = piece;
+            highlightLegalMoves(selectedPosition);
+        }
+    }
+
+    private void moveSelectedPiece(int row, int col) {
+        Position destination = Position.fromZeroIndexed(row, col);
+        try {
+            if (selectedPiece != null) {
+                Piece capturedPiece = chessBoard.movePiece(selectedPosition, destination);
+                refreshChessButtons();
+            }
+            turnColor = (turnColor == org.self.chess.Color.High)
+                    ? org.self.chess.Color.Low : org.self.chess.Color.High;
+        } catch (IllegalMoveException ignored) {
+        }
+
+        // reset whether illegal or not
+        setDefaultBackground();
+        selectedPosition = null;
+        selectedPiece = null;
+    }
 
 
     private void refreshChessButtons() {
