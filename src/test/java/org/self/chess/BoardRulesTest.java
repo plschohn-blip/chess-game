@@ -130,4 +130,14 @@ class BoardRulesTest {
         Position intoLine = Position.fromBoardCoordinate('F', 2);
         assertFalse(board.canMoveTo(kingPos, intoLine, Color.Low));
     }
+
+    @Test
+    void illegalMoveExceptionInstantiates() {
+        assertNotNull(new IllegalMoveException());
+    }
+
+    @Test
+    void positionOccupiedExceptionIsIllegalMove() {
+        assertTrue(new PositionOccupiedException() instanceof IllegalMoveException);
+    }
 }

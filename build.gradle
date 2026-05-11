@@ -26,7 +26,7 @@ dependencies {
 
 application {
     // Define the main class for the application.
-    mainClass = project.hasProperty('mainClass') ? project.property('mainClass') : 'org.self.chess.jframe.ChessUI'
+    mainClass = project.hasProperty('mainClass') ? project.property('mainClass') : 'org.self.chess.Game'
 }
 
 tasks.named('test') {
@@ -38,7 +38,7 @@ tasks.named('test') {
 task fatJar(type: Jar) {
     duplicatesStrategy = 'exclude'
     manifest {
-        attributes 'Main-Class': project.hasProperty('mainClass') ? project.property('mainClass') : 'org.self.chess.jframe.ChessUI'
+        attributes 'Main-Class': project.hasProperty('mainClass') ? project.property('mainClass') : 'org.self.chess.Game'
     }
     archiveBaseName = project.name + '-all'
     from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }

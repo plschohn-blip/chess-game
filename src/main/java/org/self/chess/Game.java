@@ -1,6 +1,7 @@
 package org.self.chess;
 
 import lombok.Data;
+import org.self.chess.jframe.ChessUI;
 
 public class Game {
     @Data
@@ -40,7 +41,12 @@ public class Game {
         this.moveCount = 1;
         this.gameOver = false;
     }
-    
+
+    /** Application entry: opens the Swing board (see {@link ChessUI}). */
+    public static void main(String[] args) {
+        ChessUI.main(args);
+    }
+
     // Getters for UI
     public Board getBoard() {
         return board;
