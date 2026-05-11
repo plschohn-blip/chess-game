@@ -26,10 +26,21 @@ dependencies {
 
 application {
     // Define the main class for the application.
-    mainClass = 'java.chess.Game'
+    mainClass = project.hasProperty('mainClass') ? project.property('mainClass') : 'org.self.chess.jframe.ChessUI'
 }
 
 tasks.named('test') {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
+}
+
+// Create fat JAR with all dependencies
+task fatJar(type: Jar) {
+    duplicatesStrategy = 'exclude'
+    manifest {
+        attributes 'Main-Class': project.hasProperty('mainClass') ? project.property('mainClass') : 'org.self.chess.jframe.ChessUI'
+    }
+    archiveBaseName = project.name + '-all'
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    with jar
 }

@@ -25,7 +25,6 @@ class BoardTest {
         Assertions.assertThrows(java.lang.NullPointerException.class,
                 () -> board.movePiece(Position.fromZeroIndexed(2, 2), Position.fromZeroIndexed(0, 0)));
     }
-    //delete above test
 
     @org.junit.jupiter.api.Test
     void movePieceOntoOtherFullyReversesMove() {
@@ -222,7 +221,7 @@ String boardString = """
 
         // King is in c3
         StandardSizeBoard board = BoardParser.parseString(boardString);
-        var createdBoardString = board.toString(new TerminalPieceFormatter() {
+        var formatter = new TerminalPieceFormatter() {
             @Override
             public String toString(Piece p) {
                 if (p == null) {
@@ -235,7 +234,8 @@ String boardString = """
                     return c.toLowerCase();
                 }
             }
-        }).equals(boardString);
-        System.out.println(createdBoardString);
+        };
+        String rendered = board.toString(formatter);
+        Assertions.assertTrue(rendered.contains("P") && rendered.contains("p"));
     }
 }
