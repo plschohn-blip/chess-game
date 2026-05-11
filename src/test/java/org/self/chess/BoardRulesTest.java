@@ -2,6 +2,8 @@ package org.self.chess;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class BoardRulesTest {
@@ -129,6 +131,35 @@ class BoardRulesTest {
         Position kingPos = Position.fromBoardCoordinate('E', 1);
         Position intoLine = Position.fromBoardCoordinate('F', 2);
         assertFalse(board.canMoveTo(kingPos, intoLine, Color.Low));
+    }
+
+    @Test
+    void legalMovesDoNotIncludeCapturingEnemyKing() {
+        StandardSizeBoard board = StandardSizeBoard.buildEmptyBoard();
+        board.addPiece(new Piece(PieceType.King, Color.High), Position.fromBoardCoordinate('A', 8));
+        board.addPiece(new Piece(PieceType.Rook, Color.Low), Position.fromBoardCoordinate('A', 1));
+        Position kingSq = Position.fromBoardCoordinate('A', 8);
+        Position rookSq = Position.fromBoardCoordinate('A', 1);
+        List<Position> rookMoves = board.getLegalMoves(rookSq);
+        assertFalse(rookMoves.contains(kingSq));
+        assertTrue(board.getValidLegalMoves(rookSq).stream().noneMatch(p -> p.equals(kingSq)));
+    }
+
+    @Test
+    void isInCheckStillTrueWhenRookAttacksKingAlongFile() {
+        StandardSizeBoard board = StandardSizeBoard.buildEmptyBoard();
+        board.addPiece(new Piece(PieceType.King, Color.High), Position.fromBoardCoordinate('A', 8));
+        board.addPiece(new Piece(PieceType.Rook, Color.Low), Position.fromBoardCoordinate('A', 1));
+        assertTrue(board.isInCheck(Color.High));
+    }
+
+    @Test
+    void movePieceRejectsKingCaptureEvenIfBypassed() {
+        StandardSizeBoard board = StandardSizeBoard.buildEmptyBoard();
+        board.addPiece(new Piece(PieceType.King, Color.High), Position.fromBoardCoordinate('A', 8));
+        board.addPiece(new Piece(PieceType.Rook, Color.Low), Position.fromBoardCoordinate('A', 1));
+        assertThrows(IllegalMoveException.class,
+                () -> board.movePiece(Position.fromBoardCoordinate('A', 1), Position.fromBoardCoordinate('A', 8)));
     }
 
     @Test

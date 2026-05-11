@@ -80,21 +80,28 @@ public class Board {
     }
 
     public List<Position> getLegalMoves(Position pos) {
+        return getLegalMoves(pos, false);
+    }
+
+    /**
+     * @param includeKingCapture when true, squares occupied by the enemy king count as captures (for check / attack tests only).
+     */
+    private List<Position> getLegalMoves(Position pos, boolean includeKingCapture) {
         var piece = getPiece(pos);
         //if the piece is null, dont check type.
         switch(piece.type){
             case Pawn:
-                return getLegalMoves4Pawn(pos, piece.color);
+                return getLegalMoves4Pawn(pos, piece.color, includeKingCapture);
             case Rook:
-                return getLegalMoves4Rook(pos, piece.color);
+                return getLegalMoves4Rook(pos, piece.color, includeKingCapture);
             case Bishop:
-                return getLegalMoves4Bishop(pos,  piece.color);
+                return getLegalMoves4Bishop(pos,  piece.color, includeKingCapture);
             case Knight:
-                return getLegalMoves4Knight(pos, piece.color);
+                return getLegalMoves4Knight(pos, piece.color, includeKingCapture);
             case Queen:
-                return getLegalMoves4Queen(pos, piece.color);
+                return getLegalMoves4Queen(pos, piece.color, includeKingCapture);
             case King:
-                return getLegalMoves4King(pos, piece.color);
+                return getLegalMoves4King(pos, piece.color, includeKingCapture);
             default:
                 throw new RuntimeException("unknown piece type: "+piece.type);
         }
@@ -108,15 +115,15 @@ public class Board {
         if (piece == null) return new ArrayList<>();
         
         if (piece.type == PieceType.King) {
-            return getLegalMoves4KingWithoutCastling(pos, piece.color);
+            return getLegalMoves4KingWithoutCastling(pos, piece.color, true);
         }
-        return getLegalMoves(pos);
+        return getLegalMoves(pos, true);
     }
     
     /**
      * Get king's legal moves without castling
      */
-    private List<Position> getLegalMoves4KingWithoutCastling(Position pos, Color color) {
+    private List<Position> getLegalMoves4KingWithoutCastling(Position pos, Color color, boolean includeKingCapture) {
         var legalMoves = new ArrayList<Position>();
         final var startX = pos.x;
         final var startY = pos.y;
@@ -128,7 +135,7 @@ public class Board {
                 } else {
                     log.info("(" + x + "," + y+")");
                     Position nextPosition = Position.fromZeroIndexed(x, y);
-                    addLegalMoveIfPossible(legalMoves, nextPosition, color);
+                    addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture);
                 }
             }
         }
@@ -136,7 +143,7 @@ public class Board {
         return legalMoves;
     }
 
-    private List<Position> getLegalMoves4Pawn(Position pos, Color color) {
+    private List<Position> getLegalMoves4Pawn(Position pos, Color color, boolean includeKingCapture) {
         var legalMoves = new ArrayList<Position>();
         final var x = pos.x;
         final var y = pos.y;
@@ -163,7 +170,9 @@ public class Board {
             if (isWithinBounds(diagonalPosition)) {
                 Piece nextPiece = getPiece(diagonalPosition);
                 if (nextPiece != null && !nextPiece.color.equals(color)) {
-                    legalMoves.add(diagonalPosition);
+                    if (includeKingCapture || nextPiece.type != PieceType.King) {
+                        legalMoves.add(diagonalPosition);
+                    }
                 } else if (nextPiece == null) {
                     // En passant capture
                     if (canEnPassant(pos, diagonalPosition)) {
@@ -183,7 +192,7 @@ public class Board {
     }
 
 
-    private List<Position> getLegalMoves4King(Position pos, Color color) {
+    private List<Position> getLegalMoves4King(Position pos, Color color, boolean includeKingCapture) {
         var legalMoves = new ArrayList<Position>();
         final var startX = pos.x;
         final var startY = pos.y;
@@ -195,7 +204,7 @@ public class Board {
                 } else {
                     log.info("(" + x + "," + y+")");
                     Position nextPosition = Position.fromZeroIndexed(x, y);
-                    addLegalMoveIfPossible(legalMoves, nextPosition, color);
+                    addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture);
                 }
             }
         }
@@ -224,7 +233,7 @@ public class Board {
         }
     }
 
-    private List<Position> getLegalMoves4Queen(Position pos, Color color) {
+    private List<Position> getLegalMoves4Queen(Position pos, Color color, boolean includeKingCapture) {
         var legalMoves = new ArrayList<Position>();
         final var startX = pos.x;
         final var startY = pos.y;
@@ -233,7 +242,7 @@ public class Board {
             for (int dx =-1; dx<=1; ++dx) {
                 if ((dx | dy)!=0) {
                     log.info("(" + dx + "," + dy+")");
-                    checkQueenMovesForDirection(color, legalMoves, startX, startY, dx, dy);
+                    checkQueenMovesForDirection(color, legalMoves, startX, startY, dx, dy, includeKingCapture);
                 }
             }
         }
@@ -242,68 +251,68 @@ public class Board {
     }
 
     private void checkQueenMovesForDirection(Color color, ArrayList<Position> legalMoves, final int startX, final int startY,
-                                             final int dx, final int dy) {
+                                             final int dx, final int dy, boolean includeKingCapture) {
         for (int x=startX+dx, y=startY+dy;
              x>=0 && y>=0 && x<dimension() && y<dimension();
              x=x+dx, y=y+dy)
         {
             var nextPosition = Position.fromZeroIndexed(x, y);
-            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)){
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture)){
                 break;
             }
         }
     }
 
-    private List<Position> getLegalMoves4Bishop(Position pos, Color color) {
+    private List<Position> getLegalMoves4Bishop(Position pos, Color color, boolean includeKingCapture) {
         var legalMoves = new ArrayList<Position>();
         final var startX = pos.x;
         final var startY = pos.y;
 
         for(int x = startX+1, y=startY+1; x<dimension() && y<dimension(); x++, y++) {
             Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture)) break;
         }
         for(int x = startX-1, y=startY-1; x>=0 && y>-1; x--,y--) {
             Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture)) break;
         }
         for(int x = startX-1, y = startY+1; x>=0  && y<dimension(); x=x-1, y++) {
             Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture)) break;
         }
         for(int x = startX+1, y = startY-1; x<dimension() && y>=0; x++, y--) {
             Position nextPosition = Position.fromZeroIndexed(x, y);
-            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture)) break;
         }
 
         return legalMoves;
     }
 
-    private List<Position> getLegalMoves4Rook(Position pos, Color color) {
+    private List<Position> getLegalMoves4Rook(Position pos, Color color, boolean includeKingCapture) {
         var legalMoves = new ArrayList<Position>();
         final var startX = pos.x;
         final var startY = pos.y;
 
         for(var x = startX+1; x<dimension(); x++) {
             Position nextPosition = Position.fromZeroIndexed(x, startY);
-            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture)) break;
         }
         for(var x = startX-1; x>=0; x--) {
             Position nextPosition = Position.fromZeroIndexed(x, startY);
-            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture)) break;
         }
         for(var y = startY+1; y<dimension(); y++) {
             Position nextPosition = Position.fromZeroIndexed(startX, y);
-            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture)) break;
         }
         for(var y = startY-1; y>=0; y--) {
             Position nextPosition = Position.fromZeroIndexed(startX, y);
-            if (addLegalMoveIfPossible(legalMoves, nextPosition, color)) break;
+            if (addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture)) break;
         }
         return legalMoves;
     }
 
-    private List<Position> getLegalMoves4Knight(Position pos, Color color) {
+    private List<Position> getLegalMoves4Knight(Position pos, Color color, boolean includeKingCapture) {
         var legalMoves = new ArrayList<Position>();
         final var startX = pos.x;
         final var startY = pos.y;
@@ -315,7 +324,7 @@ public class Board {
                     int y = startY + dy;
                     if (x >= 0 && y >= 0 && x < dimension() && y < dimension()) {
                         var nextPosition = Position.fromZeroIndexed(x, y);
-                        addLegalMoveIfPossible(legalMoves, nextPosition, color);
+                        addLegalMoveIfPossible(legalMoves, nextPosition, color, includeKingCapture);
                     }
                 }
             }
@@ -326,13 +335,18 @@ public class Board {
 
 
     // TODO - flop flip  the return values - we do the opposite of what it seems to be
-    private boolean addLegalMoveIfPossible(ArrayList<Position> legalMoves, Position nextPosition, Color color) {
+    /**
+     * @param includeKingCapture if false, never add a capture of the enemy king (real play); sliding still stops at the king.
+     */
+    private boolean addLegalMoveIfPossible(ArrayList<Position> legalMoves, Position nextPosition, Color color, boolean includeKingCapture) {
         var nextPiece = getPiece(nextPosition);
         if (nextPiece == null) {
             legalMoves.add(nextPosition);
         } else {
             if (nextPiece.color != color) {
-                legalMoves.add(nextPosition);
+                if (includeKingCapture || nextPiece.type != PieceType.King) {
+                    legalMoves.add(nextPosition);
+                }
             }
             return true;
         }
@@ -352,7 +366,13 @@ public class Board {
         }
         
         Piece transitPiece = getPiece(from);
-        
+
+        Piece targetBeforeMove = getPiece(to);
+        if (targetBeforeMove != null && targetBeforeMove.type == PieceType.King
+                && targetBeforeMove.color != transitPiece.color) {
+            throw new IllegalMoveException();
+        }
+
         // Handle castling
         if (transitPiece.type == PieceType.King && Math.abs(to.x - from.x) == 2) {
             return executeCastling(from, to, transitPiece.color);
