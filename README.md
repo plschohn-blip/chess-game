@@ -1,5 +1,7 @@
 # Chess
 
+Source repository: [github.com/plschohn-blip/chess-game](https://github.com/plschohn-blip/chess-game).
+
 Swing chess UI on top of a shared board/move engine. The Gradle application entry point is `org.self.chess.Game`, which forwards to the UI so you have one place to configure `main` for `run` and the fat JAR.
 
 ## Requirements
