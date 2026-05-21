@@ -1,4 +1,4 @@
-# Chess
+# Chess (AI - Generated ReadME)
 
 Source repository: [github.com/plschohn-blip/chess-game](https://github.com/plschohn-blip/chess-game).
 
